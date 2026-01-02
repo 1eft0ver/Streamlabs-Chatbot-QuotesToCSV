@@ -6,19 +6,57 @@
         "value": "C:\\quotes.csv", 
         "type": "textbox"
     }, 
-    "CustomMessage": {
-        "group": "Core", 
-        "tooltip": "Specify the custom message to display after saving a quote.", 
-        "label": "Custom Message", 
-        "value": "\u300c{quote}\u300d by 1eft0ver on {date}", 
-        "type": "textbox"
-    }, 
-    "output_file": "Settings/save_quotes_settings.json", 
     "CommandName": {
         "group": "Core", 
         "tooltip": "Specify the command name to trigger saving quotes.", 
         "label": "Command Name", 
         "value": "!\u540d\u8a00", 
         "type": "textbox"
-    }
+    },
+    "CustomMessage": {
+        "group": "Core", 
+        "tooltip": "Specify the custom message to display after saving a quote. Supports {quote}, {date}, {streamer_name}, and {clip_url} (when clip creation is enabled).", 
+        "label": "Custom Message", 
+        "value": "\u300c{quote}\u300d by {streamer_name} on {date}", 
+        "type": "textbox"
+    }, 
+    "EnableClipCreation": {
+        "group": "Twitch API",
+        "tooltip": "Enable automatic clip creation when a quote is saved.",
+        "label": "Enable Clip Creation",
+        "value": "false",
+        "type": "checkbox"
+    },
+    "ClipDuration": {
+        "group": "Twitch API",
+        "tooltip": "Duration of the clip in seconds (5-60 seconds). The quote text will be used as the clip title.",
+        "label": "Clip Duration (seconds)",
+        "value": "30",
+        "type": "textbox"
+    },
+    "OpenTokenGenerator": {
+        "group": "Twitch API",
+        "type": "button",
+        "label": "Get Client ID & OAuth Token",
+        "tooltip": "Opens https://twitchtokengenerator.com/ in your browser to generate Twitch credentials. Only the clips:edit scope is required.",
+        "function": "OpenTokenGenerator",
+        "wsevent": ""
+    },
+    "TwitchOAuthToken": {
+        "group": "Twitch API",
+        "tooltip": "Your Twitch Access token with clips:edit scope. Get it from https://twitchtokengenerator.com/ (Required for clip creation)",
+        "label": "Twitch Access Token",
+        "value": "",
+        "type": "textbox",
+        "inputType": "password"
+    },
+    "TwitchClientId": {
+        "group": "Twitch API",
+        "tooltip": "Your Twitch Client ID. Get it from https://twitchtokengenerator.com/ (Required for clip creation)",
+        "label": "Twitch Client ID",
+        "value": "",
+        "type": "textbox",
+        "inputType": "password"
+    },
+    "output_file": "Settings/save_quotes_settings.json"
 }

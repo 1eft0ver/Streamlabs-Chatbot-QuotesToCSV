@@ -104,11 +104,15 @@ def Init():
         try:
             with codecs.open(csv_path, mode="r", encoding="utf-8") as csvfile:
                 reader = csv.reader(csvfile)
-                headers = next(reader, None)
-                if headers and len(headers) == 3 and "Clip" not in headers:
+                first_row = next(reader, None)
+                if first_row and len(first_row) == 3 and "Clip" not in first_row:
                     Parent.Log(ScriptName, "Old CSV format detected. Adding Clip column...")
                     # Read all existing data
-                    rows = [headers + ["Clip"]]  # Add Clip to header
+                    rows = [["Timestamp", "Username", "Quote", "Clip"]]  # New header
+                    # Older files were written without a header row, so the first
+                    # row may actually be data. Only drop it if it IS the header.
+                    if first_row != ["Timestamp", "Username", "Quote"]:
+                        rows.append(first_row + [""])  # First row is data; keep it
                     for row in reader:
                         rows.append(row + [""])  # Add empty Clip column to existing rows
                     # Write back with new column
@@ -352,6 +356,30 @@ def create_twitch_clip(broadcaster_id, oauth_token, client_id, title="", duratio
 def sanitize_data(data):
     return data.replace("\n", " ").replace("\r", " ")
 
+def ensure_csv_header(csv_path):
+    # Init() writes the header, but it only runs on script (re)load. If the CSV
+    # is deleted or emptied while the bot is running, Execute()'s append-mode
+    # write would recreate it without a header. Confirm (and repair) it here so
+    # every write path keeps the header on the first line.
+    header = ["Timestamp", "Username", "Quote", "Clip"]
+    # Missing or empty -> (re)create with just the header.
+    if not os.path.exists(csv_path) or os.path.getsize(csv_path) == 0:
+        with codecs.open(csv_path, mode="w", encoding="utf-8") as csvfile:
+            csv.writer(csvfile, lineterminator="\n").writerow(header)
+        return
+    # Non-empty -> if the first line isn't the header, the file is headerless
+    # data; prepend the header once. (A data row starts with a timestamp, never
+    # "Timestamp", so this never misfires on a correct file.)
+    with codecs.open(csv_path, mode="r", encoding="utf-8-sig") as csvfile:
+        first_fields = next(csv.reader([csvfile.readline()]), [])
+    if first_fields == header:
+        return
+    with codecs.open(csv_path, mode="r", encoding="utf-8-sig") as csvfile:
+        body = csvfile.read()
+    with codecs.open(csv_path, mode="w", encoding="utf-8") as csvfile:
+        csv.writer(csvfile, lineterminator="\n").writerow(header)
+        csvfile.write(body)
+
 # Update Execute to write data to CSV file
 def Execute(data):
     if not data.IsChatMessage():
@@ -397,6 +425,7 @@ def Execute(data):
             
             # Write to CSV with clip URL (or empty string if no clip)
             csv_path = settings.CsvPath
+            ensure_csv_header(csv_path)  # Make sure the header row exists first
             with codecs.open(csv_path, mode="a", encoding="utf-8") as csvfile:
                 writer = csv.writer(csvfile, lineterminator="\n")
                 writer.writerow([timestamp, sanitize_data(username), quote, clip_url if clip_url else ""])

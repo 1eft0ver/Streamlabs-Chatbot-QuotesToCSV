@@ -1,5 +1,10 @@
 # Save Quotes to CSV - Streamlabs Chatbot Script
 
+> [!IMPORTANT]
+> **這個插件有新版了，叫 [OBS Quotes](https://github.com/1eft0ver/obs-quotes)。** 只要有 OBS Studio 就能用，不用再安裝 Streamlabs Chatbot，舊的 CSV 可以接著用（[怎麼換過去](https://github.com/1eft0ver/obs-quotes/blob/main/README.md#從-streamlabs-chatbot-換過來)）。用 Streamlabs Desktop 開台的話不能用新版，請繼續用這個插件。
+>
+> **This plugin has a new version called [OBS Quotes](https://github.com/1eft0ver/obs-quotes/blob/main/README.en.md).** It runs in OBS Studio, so you no longer need Streamlabs Chatbot, and you can keep using your old CSV ([how to switch](https://github.com/1eft0ver/obs-quotes/blob/main/README.en.md#moving-from-streamlabs-chatbot)). It doesn't work with Streamlabs Desktop, so if that's what you stream with, keep using this plugin.
+
 <div align="center">
 
 **[📖 繁體中文](#-繁體中文) | [📖 English](#-english)**
